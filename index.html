@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Trigonometry Interactive Solver — Question 19</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts: Inter & Noto Sans TC for crisp English and Traditional Chinese -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp LaTeX mathematical rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Three.js for interactive 3D geometry animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Prevent accidental text selection while dragging the 3D canvas */
+        #canvas-container {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Floating 3D vertex/measurement labels */
+        .label-3d {
+            position: absolute;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.25s ease;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .vertex-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            font-weight: 800;
+            font-size: 12px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .measure-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+            backdrop-filter: blur(6px);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* KaTeX display math overflow protection on small mobile screens */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.35rem 0;
+            margin: 0.5rem 0 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-md shrink-0">
+                    <!-- Inline SVG Triangle/3D Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 16H3L12 3z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v16M3 19l9-5 9 5" opacity="0.55"></path>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 id="ui-title" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+                        3D Trigonometry — Question 19
+                    </h1>
+                    <p id="ui-subtitle" class="text-xs text-slate-500 truncate">
+                        Interactive 3D Geometry &amp; Step-by-Step LaTeX Solutions
+                    </p>
+                </div>
+            </div>
+
+            <!-- Language Switch Button (English / Traditional Chinese) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-lang"
+                        type="button"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+                        aria-label="Switch Language">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                    </svg>
+                    <span id="btn-lang-text">繁體中文</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN: Interactive 3D Stage + Problem Statement -->
+            <section class="lg:col-span-7 flex flex-col gap-5 lg:sticky lg:top-20">
+
+                <!-- 3D Interactive Stage Card -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <!-- Stage Top Toolbar -->
+                    <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="stage-mode-title" class="text-xs sm:text-sm font-bold tracking-wide">
+                                Figure 2 — Full 3D Model
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button id="btn-replay" type="button"
+                                    class="px-2.5 py-1.5 rounded-lg bg-indigo-500/90 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                <span id="ui-replay">Replay</span>
+                            </button>
+                            <button id="btn-reset-cam" type="button"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold transition cursor-pointer">
+                                <span id="ui-reset-cam">Fig. 2 View</span>
+                            </button>
+                            <button id="btn-toggle-labels" type="button"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold transition cursor-pointer">
+                                <span id="ui-toggle-labels">Labels: ON</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Responsive 3D Viewport -->
+                    <div id="canvas-container" class="relative w-full h-[340px] sm:h-[420px] lg:h-[460px] bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden cursor-grab active:cursor-grabbing">
+                        <canvas id="three-canvas" class="block w-full h-full"></canvas>
+
+                        <!-- Floating 3D Labels Overlay Layer -->
+                        <div id="labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                        <!-- Bottom-Left Orbit Hint -->
+                        <div class="absolute bottom-3 left-3 px-2.5 py-1.5 rounded-lg bg-slate-950/70 backdrop-blur text-slate-200 text-[11px] font-medium pointer-events-none flex items-center gap-1.5 border border-white/10">
+                            <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"></path>
+                            </svg>
+                            <span id="ui-drag-hint">Drag to rotate • Scroll / Pinch to zoom</span>
+                        </div>
+
+                        <!-- Dynamic Live HUD Badge (Top-Right inside Canvas) -->
+                        <div id="canvas-hud" class="absolute top-3 right-3 max-w-[220px] sm:max-w-[260px] px-3 py-2 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-white text-xs shadow-lg pointer-events-none">
+                            <div id="hud-label" class="text-[10px] uppercase tracking-wider text-indigo-300 font-bold mb-0.5">
+                                Live Geometry
+                            </div>
+                            <div id="hud-content" class="font-medium leading-snug text-slate-100">
+                                Sheet $ABC$ touches ground at $B$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Step-Specific Controls Bar (e.g. Projection Slider for b(iv), Edge-On toggle for b(iii)) -->
+                    <div id="interactive-bar" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div id="interactive-desc" class="text-xs text-slate-600 font-medium">
+                            Select a part on the right to trigger its animated 3D geometric proof.
+                        </div>
+                        <!-- Projection Slider (shown for Part b(iv)) -->
+                        <div id="proj-control" class="hidden items-center gap-3 w-full sm:w-auto">
+                            <span id="ui-proj-label" class="text-xs font-bold text-indigo-700 whitespace-nowrap">Projection:</span>
+                            <input id="proj-slider" type="range" min="0" max="100" value="100"
+                                   class="w-full sm:w-40 accent-indigo-600 cursor-pointer">
+                            <span id="proj-area-readout" class="text-xs font-mono font-bold text-slate-800 bg-white px-2 py-1 rounded-lg border border-slate-200 whitespace-nowrap">
+                                426.7 cm²
+                            </span>
+                        </div>
+                        <!-- Edge-on camera quick toggle (shown for Part b(iii)) -->
+                        <div id="inclination-control" class="hidden items-center gap-2">
+                            <button id="btn-edge-on" type="button"
+                                    class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                                <span id="ui-edge-on">Edge-On View (Along BF)</span>
+                            </button>
+                            <button id="btn-3d-angle" type="button"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
+                                <span id="ui-3d-angle">3D View</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collapsible Original Question Card -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <button id="btn-toggle-question" type="button"
+                            class="w-full px-5 py-3.5 flex items-center justify-between text-left bg-slate-50/70 hover:bg-slate-100/70 transition cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-extrabold">Q19</span>
+                            <span id="ui-question-header" class="text-sm font-bold text-slate-800">
+                                Problem Statement
+                            </span>
+                        </div>
+                        <svg id="question-chevron" class="w-4 h-4 text-slate-500 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="question-body" class="px-5 py-4 text-sm text-slate-700 leading-relaxed space-y-2.5 border-t border-slate-100">
+                        <!-- Dynamically filled with bilingual LaTeX content -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Step-by-Step Interactive Solutions -->
+            <section class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- Step Selector Tabs -->
+                <div class="bg-white p-2 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-1.5" id="step-tabs">
+                        <button data-step="overview" class="step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            Overview
+                        </button>
+                        <button data-step="a" class="step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            (a) $AC$
+                        </button>
+                        <button data-step="bi" class="step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            (b)(i) $CF$
+                        </button>
+                        <button data-step="bii" class="step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            (b)(ii) $\triangle ABF$
+                        </button>
+                        <button data-step="biii" class="step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            (b)(iii) $\theta$
+                        </button>
+                        <button data-step="biv" class="step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                            (b)(iv) Claim
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Solution Card -->
+                <div id="solution-container" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+                    <!-- Dynamically populated with clear LaTeX steps -->
+                </div>
+
+                <!-- Previous / Next Step Navigation -->
+                <div class="flex items-center justify-between gap-3">
+                    <button id="btn-prev" type="button"
+                            class="flex-1 py-3 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        <span id="ui-prev">Previous</span>
+                    </button>
+                    <button id="btn-next" type="button"
+                            class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span id="ui-next">Next Step</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Quick Summary Reference Card -->
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-sm">
+                    <h3 id="ui-summary-title" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300 mb-3">
+                        Summary of Answers (3 sig. fig.)
+                    </h3>
+                    <div id="summary-grid" class="grid grid-cols-2 gap-2.5 text-xs">
+                        <!-- Dynamically filled -->
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <script>
+    (function() {
+        "use strict";
+
+        /* =====================================================================
+           1. EXACT MATHEMATICAL MODEL (Machine-Precision Geometry)
+           ===================================================================== */
+        const DEG2RAD = Math.PI / 180;
+        const RAD2DEG = 180 / Math.PI;
+
+        const BC = 24;
+        const angBAC = 30 * DEG2RAD;
+        const angACB = 42 * DEG2RAD;
+        const angABC = (180 - 30 - 42) * DEG2RAD; // 108 deg
+        const AD = 10;
+        const CE = 2;
+
+        // Part (a): Sine Rule
+        const AC = (BC * Math.sin(angABC)) / Math.sin(angBAC); // ~45.6507128 cm
+        const AB = (BC * Math.sin(angACB)) / Math.sin(angBAC); // ~32.1182691 cm
+
+        // Part (b)(i): Similar Triangles ADF ~ CEF => CF / (AC + CF) = 2 / 10 = 1/5
+        const CF = AC / 4; // ~11.4126782 cm
+        const AF = AC + CF; // ~57.0633910 cm
+
+        // Part (b)(ii): Area of triangle ABF
+        const areaABF = 0.5 * AF * BC * Math.sin(angACB); // ~458.1943369 cm^2
+
+        // Part (b)(iii): BF via Cosine Rule in triangle BCF (angle BCF = 180 - 42 = 138 deg)
+        const angBCF = Math.PI - angACB;
+        const BF = Math.sqrt(BC * BC + CF * CF - 2 * BC * CF * Math.cos(angBCF)); // ~33.3669045 cm
+
+        // Foot of perpendicular G from A to line BF (produced)
+        const AG = (2 * areaABF) / BF; // ~27.4640025 cm
+        const cosABF = (AB * AB + BF * BF - AF * AF) / (2 * AB * BF); // ~ -0.51848 (obtuse!)
+        const xG = AB * cosABF; // ~ -16.65268 cm (lies on FB produced beyond B)
+
+        // Inclination angle theta = angle AGD
+        const sinTheta = AD / AG;
+        const thetaRad = Math.asin(sinTheta);
+        const thetaDeg = thetaRad * RAD2DEG; // ~21.353 deg -> 21.4 deg
+
+        // Horizontal distance DG on ground
+        const DG = Math.sqrt(AG * AG - AD * AD); // ~25.57873 cm
+
+        // Part (b)(iv): Area of triangle BDF (orthogonal projection of ABF)
+        const areaBDF = 0.5 * BF * DG; // ~426.7415 cm^2
+
+        /*
+         * 3D Coordinates in Three.js Space (Y is vertical height, X is along BF, Z is front-back)
+         * Mapping: ThreeX = mathX, ThreeY = mathZ (height), ThreeZ = -mathY
+         * This naturally matches Figure 2 when viewed from +Z, +Y!
+         */
+        const PTS = {
+            B: new THREE.Vector3(0, 0, 0),
+            F: new THREE.Vector3(BF, 0, 0),
+            G: new THREE.Vector3(xG, 0, 0),
+            A: new THREE.Vector3(xG, AD, -DG),
+            D: new THREE.Vector3(xG, 0, -DG),
+            C: new THREE.Vector3(
+                0.2 * xG + 0.8 * BF,
+                0.2 * AD,
+                -0.2 * DG
+            ),
+            E: new THREE.Vector3(
+                0.2 * xG + 0.8 * BF,
+                0,
+                -0.2 * DG
+            )
+        };
+
+        // Visual center of the whole 3D figure for camera framing
+        const SCENE_CENTER = new THREE.Vector3(8, 3, -9);
+
+
+        /* =====================================================================
+           2. BILINGUAL CONTENT DICTIONARY (English & Traditional Chinese)
+           ===================================================================== */
+        const STEP_ORDER = ['overview', 'a', 'bi', 'bii', 'biii', 'biv'];
+
+        const I18N = {
+            en: {
+                title: "3D Trigonometry — Question 19",
+                subtitle: "Interactive 3D Geometry & Step-by-Step LaTeX Solutions",
+                langBtn: "繁體中文",
+                replay: "Replay",
+                resetCam: "Fig. 2 View",
+                labelsOn: "Labels: ON",
+                labelsOff: "Labels: OFF",
+                dragHint: "Drag to rotate • Scroll / Pinch to zoom",
+                questionHeader: "Problem Statement (13 marks total)",
+                prev: "Previous",
+                next: "Next Step",
+                summaryTitle: "Summary of Final Answers (corr. to 3 sig. fig.)",
+                projLabel: "Drop Projection:",
+                edgeOn: "Edge-On View (Along BF)",
+                view3d: "3D View",
+                tabs: {
+                    overview: "Overview",
+                    a: "(a) $AC$",
+                    bi: "(b)(i) $CF$",
+                    bii: "(b)(ii) $\\triangle ABF$",
+                    biii: "(b)(iii) $\\theta$",
+                    biv: "(b)(iv) Claim"
+                },
+                questionHtml: `
+                    <p><strong>19.</strong> $ABC$ is a thin triangular metal sheet, where $BC = 24\\text{ cm}$, $\\angle BAC = 30^\\circ$ and $\\angle ACB = 42^\\circ$.</p>
+                    <p><strong>(a)</strong> Find the length of $AC$. <span class="text-slate-400 text-xs">(2 marks)</span></p>
+                    <p><strong>(b)</strong> In Figure 2, the thin metal sheet $ABC$ is held such that only the vertex $B$ lies on the horizontal ground. $D$ and $E$ are points lying on the horizontal ground vertically below the vertices $A$ and $C$ respectively. $AC$ produced meets the horizontal ground at the point $F$. A craftsman finds that $AD = 10\\text{ cm}$ and $CE = 2\\text{ cm}$.</p>
+                    <ul class="list-none pl-4 space-y-1 text-slate-600">
+                        <li><strong>(i)</strong> Find the distance between $C$ and $F$.</li>
+                        <li><strong>(ii)</strong> Find the area of $\\triangle ABF$.</li>
+                        <li><strong>(iii)</strong> Find the inclination of the thin metal sheet $ABC$ to the horizontal ground.</li>
+                        <li><strong>(iv)</strong> The craftsman claims that the area of $\\triangle BDF$ is greater than $460\\text{ cm}^2$. Do you agree? Explain your answer. <span class="text-slate-400 text-xs">(11 marks)</span></li>
+                    </ul>
+                `,
+                summaryItems: [
+                    { k: "(a) Length of $AC$", v: "$45.7\\text{ cm}$" },
+                    { k: "(b)(i) Distance $CF$", v: "$11.4\\text{ cm}$" },
+                    { k: "(b)(ii) Area of $\\triangle ABF$", v: "$458\\text{ cm}^2$" },
+                    { k: "(b)(iii) Inclination $\\theta$", v: "$21.4^\\circ$" },
+                    { k: "(b)(iv) Area of $\\triangle BDF$", v: "$427\\text{ cm}^2$" },
+                    { k: "(b)(iv) Craftsman's claim", v: "Disagree ($< 460\\text{ cm}^2$)" }
+                ],
+                steps: {
+                    overview: {
+                        stageTitle: "Figure 2 — Interactive 3D Setup",
+                        hudLabel: "3D Spatial Setup",
+                        hudText: "Vertex $B$ rests on the ground; $D, E, F$ lie on the ground.",
+                        barDesc: "Rotate the 3D scene freely to see how sheet $ABC$ tilts above the horizontal ground.",
+                        badge: "Overview",
+                        heading: "Understanding the 3D Geometry",
+                        html: `
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Before solving, rotate the interactive 3D figure on the left to build clear spatial intuition:
+                            </p>
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-100">
+                                    <div class="font-bold text-blue-900 mb-1">1. The Tilted Sheet $\\triangle ABC$</div>
+                                    <p>Only vertex $B$ touches the horizontal ground. Vertex $A$ is raised $AD = 10\\text{ cm}$ above $D$, and vertex $C$ is raised $CE = 2\\text{ cm}$ above $E$.</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                                    <div class="font-bold text-emerald-900 mb-1">2. Line $AC$ Produced Meets Ground at $F$</div>
+                                    <p>Since $A, C, F$ are collinear and $AD \\perp \\text{ground}$, $CE \\perp \\text{ground}$, the points $A, C, F, D, E$ all lie in the same vertical plane!</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-100">
+                                    <div class="font-bold text-amber-900 mb-1">3. Line of Intersection $BF$</div>
+                                    <p>Both $B$ and $F$ lie in the plane of the metal sheet <em>and</em> on the horizontal ground. Hence, $BF$ is the <strong>hinge line</strong> (line of intersection) between the two planes.</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 pt-1">Click <strong>Next Step</strong> below to start solving part (a) with animated visuals.</p>
+                        `
+                    },
+                    a: {
+                        stageTitle: "Part (a) — Length of AC (Sine Formula)",
+                        hudLabel: "In △ABC",
+                        hudText: "$\\angle ABC = 108^\\circ \\Rightarrow AC \\approx 45.7\\text{ cm}$",
+                        barDesc: "Camera aligns face-on with sheet $ABC$ to highlight the 2D triangle angles and sides.",
+                        badge: "Part (a) • 2 marks",
+                        heading: "Find the length of $AC$",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 1: Find the third angle $\\angle ABC$</div>
+                                    <p>In $\\triangle ABC$, by the angle sum of triangle:</p>
+                                    $$\\angle ABC = 180^\\circ - 30^\\circ - 42^\\circ = 108^\\circ$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 2: Apply the Sine Formula</div>
+                                    <p>Relating $AC$ (opposite $\\angle ABC$) with $BC = 24\\text{ cm}$ (opposite $\\angle BAC$):</p>
+                                    $$\\frac{AC}{\\sin \\angle ABC} = \\frac{BC}{\\sin \\angle BAC}$$
+                                    $$\\frac{AC}{\\sin 108^\\circ} = \\frac{24}{\\sin 30^\\circ}$$
+                                    $$AC = \\frac{24 \\sin 108^\\circ}{0.5} = 48 \\sin 108^\\circ$$
+                                    $$AC \\approx 45.6507\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">Final Answer (3 sig. fig.):</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$AC = 45.7\\text{ cm}$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    bi: {
+                        stageTitle: "Part (b)(i) — Distance CF (Similar Triangles)",
+                        hudLabel: "Vertical Plane ADFC",
+                        hudText: "$\\triangle ADF \\sim \\triangle CEF \\Rightarrow CF = \\frac{1}{4}AC \\approx 11.4\\text{ cm}$",
+                        barDesc: "Viewing the vertical plane $ADFC$ side-on: notice the parallel heights $AD \\parallel CE$.",
+                        badge: "Part (b)(i)",
+                        heading: "Find the distance between $C$ and $F$",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 1: Identify Similar Triangles</div>
+                                    <p>Since $AD$ and $CE$ are both perpendicular to the horizontal ground, $AD \\parallel CE$ and $D, E, F$ are collinear. Therefore:</p>
+                                    $$\\triangle ADF \\sim \\triangle CEF \\quad (\\text{AAA})$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 2: Set up the Ratio of Corresponding Sides</div>
+                                    $$\\frac{CF}{AF} = \\frac{CE}{AD}$$
+                                    $$\\frac{CF}{AC + CF} = \\frac{2}{10} = \\frac{1}{5}$$
+                                    $$5CF = AC + CF \\implies 4CF = AC$$
+                                    $$CF = \\frac{AC}{4} = \\frac{45.6507\\ldots}{4} \\approx 11.4127\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">Final Answer (3 sig. fig.):</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$CF = 11.4\\text{ cm}$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    bii: {
+                        stageTitle: "Part (b)(ii) — Area of Triangle ABF",
+                        hudLabel: "Extended Plane △ABF",
+                        hudText: "$AF = AC + CF \\approx 57.06\\text{ cm}$, $\\text{Area} \\approx 458\\text{ cm}^2$",
+                        barDesc: "Highlighting the combined triangle $\\triangle ABF = \\triangle ABC + \\triangle BCF$ in the tilted plane.",
+                        badge: "Part (b)(ii)",
+                        heading: "Find the area of $\\triangle ABF$",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 1: Find $AF$ (and $AB$)</div>
+                                    <p>Since $A, C, F$ are collinear:</p>
+                                    $$AF = AC + CF = 45.6507 + 11.4127 \\approx 57.0634\\text{ cm}$$
+                                    <p class="mt-2">Also, by the Sine Formula in $\\triangle ABC$:</p>
+                                    $$AB = \\frac{24 \\sin 42^\\circ}{\\sin 30^\\circ} = 48 \\sin 42^\\circ \\approx 32.1183\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 2: Calculate the Area of $\\triangle ABF$</div>
+                                    <p>Using $\\frac{1}{2} ab \\sin C$ with $\\angle BAF = \\angle BAC = 30^\\circ$:</p>
+                                    $$\\text{Area of } \\triangle ABF = \\frac{1}{2} \\cdot AB \\cdot AF \\cdot \\sin 30^\\circ$$
+                                    $$= \\frac{1}{2} (32.1183)(57.0634)(0.5) \\approx 458.1943\\text{ cm}^2$$
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900">
+                                    <strong>Shortcut Tip:</strong> Since $\\triangle ABC$ and $\\triangle ABF$ share the same height from $B$ to line $ACF$, $\\text{Area}(\\triangle ABF) = \\frac{AF}{AC}\\cdot\\text{Area}(\\triangle ABC) = \\frac{1}{2}(AF)(BC)\\sin 42^\\circ \\approx 458.19\\text{ cm}^2$!
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">Final Answer (3 sig. fig.):</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$458\\text{ cm}^2$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    biii: {
+                        stageTitle: "Part (b)(iii) — Inclination θ = ∠AGD",
+                        hudLabel: "Right Triangle △AGD",
+                        hudText: "$AG \\perp BF,\\; DG \\perp BF \\Rightarrow \\theta = \\angle AGD \\approx 21.4^\\circ$",
+                        barDesc: "Notice $G$ lies on $FB$ produced (since $\\angle ABF \\approx 121.2^\\circ$ is obtuse). Try Edge-On View!",
+                        badge: "Part (b)(iii)",
+                        heading: "Find the inclination of sheet $ABC$ to the horizontal ground",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 1: Find the Line of Intersection $BF$</div>
+                                    <p>Both $B$ and $F$ lie on plane $ABC$ and the ground, so $BF$ is the line of intersection. In $\\triangle BCF$, $\\angle BCF = 180^\\circ - 42^\\circ = 138^\\circ$. By the Cosine Formula:</p>
+                                    $$BF^2 = BC^2 + CF^2 - 2(BC)(CF)\\cos 138^\\circ$$
+                                    $$BF = \\sqrt{24^2 + 11.4127^2 - 2(24)(11.4127)\\cos 138^\\circ}$$
+                                    $$BF \\approx 33.3669\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 2: Drop Perpendicular $AG$ to $FB$ Produced</div>
+                                    <p>Let $G$ be the foot of the perpendicular from $A$ to $FB$ produced ($AG \\perp BF$). Then $DG \\perp BF$, so the required inclination is $\\theta = \\angle AGD$.</p>
+                                    $$\\text{Area of } \\triangle ABF = \\frac{1}{2} \\cdot BF \\cdot AG$$
+                                    $$AG = \\frac{2 \\times 458.1943}{33.3669} \\approx 27.4640\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Step 3: Solve Right-Angled $\\triangle AGD$</div>
+                                    $$\\sin \\theta = \\frac{AD}{AG} = \\frac{10}{27.4640} \\approx 0.36411$$
+                                    $$\\theta \\approx 21.353^\\circ$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">Final Answer (3 sig. fig.):</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$21.4^\\circ$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    biv: {
+                        stageTitle: "Part (b)(iv) — Orthogonal Projection △BDF",
+                        hudLabel: "Projection Area Comparison",
+                        hudText: "$\\text{Area}(\\triangle BDF) \\approx 427\\text{ cm}^2 < 458\\text{ cm}^2 < 460\\text{ cm}^2$",
+                        barDesc: "Drag the slider below to project $\\triangle ABF$ vertically down onto $\\triangle BDF$!",
+                        badge: "Part (b)(iv)",
+                        heading: "Is the area of $\\triangle BDF$ greater than $460\\text{ cm}^2$?",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Method 1: Direct Calculation</div>
+                                    <p>In right-angled $\\triangle AGD$, the horizontal perpendicular from $D$ to $FB$ produced is:</p>
+                                    $$DG = \\sqrt{AG^2 - AD^2} = \\sqrt{27.4640^2 - 10^2} \\approx 25.5787\\text{ cm}$$
+                                    <p class="mt-2">Therefore, the area of $\\triangle BDF$ is:</p>
+                                    $$\\text{Area of } \\triangle BDF = \\frac{1}{2} \\cdot BF \\cdot DG$$
+                                    $$= \\frac{1}{2}(33.3669)(25.5787) \\approx 426.74\\text{ cm}^2 \\approx 427\\text{ cm}^2$$
+                                    <p class="mt-1">Since $427\\text{ cm}^2 < 460\\text{ cm}^2$, the claim is <strong>incorrect</strong>.</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">Method 2: Elegant Geometric Shortcut</div>
+                                    <p>Since $\\triangle BDF$ is the orthogonal projection of $\\triangle ABF$ onto the horizontal ground (and $DG = AG\\cos\\theta < AG$):</p>
+                                    $$\\text{Area}(\\triangle BDF) = \\text{Area}(\\triangle ABF)\\cos\\theta < \\text{Area}(\\triangle ABF)$$
+                                    $$\\text{Area}(\\triangle BDF) < 458.19\\text{ cm}^2 < 460\\text{ cm}^2$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+                                    <span class="font-bold text-rose-900">Conclusion:</span>
+                                    <span class="font-extrabold text-rose-700 text-sm sm:text-base">Do NOT agree ($427\\text{ cm}^2 < 460\\text{ cm}^2$)</span>
+                                </div>
+                            </div>
+                        `
+                    }
+                }
+            },
+
+            zh: {
+                title: "立體三角學 — 第 19 題",
+                subtitle: "互動 3D 立體幾何動畫及清晰 LaTeX 步驟詳解",
+                langBtn: "English",
+                replay: "重播動畫",
+                resetCam: "圖 2 視角",
+                labelsOn: "標籤：開",
+                labelsOff: "標籤：關",
+                dragHint: "拖曳旋轉視角 • 滾輪 / 雙指縮放",
+                questionHeader: "題目內容（共 13 分）",
+                prev: "上一步",
+                next: "下一步",
+                summaryTitle: "答案總覽（準確至三位有效數字）",
+                projLabel: "垂直投影：",
+                edgeOn: "側視交角（沿 BF 方向）",
+                view3d: "立體視角",
+                tabs: {
+                    overview: "立體概覽",
+                    a: "(a) $AC$",
+                    bi: "(b)(i) $CF$",
+                    bii: "(b)(ii) $\\triangle ABF$",
+                    biii: "(b)(iii) 傾角",
+                    biv: "(b)(iv) 宣稱"
+                },
+                questionHtml: `
+                    <p><strong>19.</strong> $ABC$ 為一薄三角形金屬片，其中 $BC = 24\\text{ cm}$、$\\angle BAC = 30^\\circ$ 及 $\\angle ACB = 42^\\circ$。</p>
+                    <p><strong>(a)</strong> 求 $AC$ 的長度。 <span class="text-slate-400 text-xs">（2 分）</span></p>
+                    <p><strong>(b)</strong> 在圖 2 中，該薄金屬片 $ABC$ 被支撐使得只有頂點 $B$ 位於水平地面上。$D$ 及 $E$ 分別為位於頂點 $A$ 及 $C$ 垂直下方的水平地面上的點。$AC$ 的延線與水平地面相交於點 $F$。某工匠量得 $AD = 10\\text{ cm}$ 及 $CE = 2\\text{ cm}$。</p>
+                    <ul class="list-none pl-4 space-y-1 text-slate-600">
+                        <li><strong>(i)</strong> 求 $C$ 與 $F$ 之間的距離。</li>
+                        <li><strong>(ii)</strong> 求 $\\triangle ABF$ 的面積。</li>
+                        <li><strong>(iii)</strong> 求薄金屬片 $ABC$ 與水平地面的交角（傾角）。</li>
+                        <li><strong>(iv)</strong> 該工匠宣稱 $\\triangle BDF$ 的面積大於 $460\\text{ cm}^2$。你是否同意？試解釋你的答案。 <span class="text-slate-400 text-xs">（11 分）</span></li>
+                    </ul>
+                `,
+                summaryItems: [
+                    { k: "(a) $AC$ 的長度", v: "$45.7\\text{ cm}$" },
+                    { k: "(b)(i) $C$ 與 $F$ 的距離", v: "$11.4\\text{ cm}$" },
+                    { k: "(b)(ii) $\\triangle ABF$ 的面積", v: "$458\\text{ cm}^2$" },
+                    { k: "(b)(iii) 傾角 $\\theta$", v: "$21.4^\\circ$" },
+                    { k: "(b)(iv) $\\triangle BDF$ 的面積", v: "$427\\text{ cm}^2$" },
+                    { k: "(b)(iv) 工匠的宣稱", v: "不同意（$< 460\\text{ cm}^2$）" }
+                ],
+                steps: {
+                    overview: {
+                        stageTitle: "圖 2 — 互動 3D 立體模型",
+                        hudLabel: "立體空間結構",
+                        hudText: "頂點 $B$ 接觸水平地面；$D, E, F$ 皆在地面上。",
+                        barDesc: "自由拖曳旋轉立體模型，觀察薄金屬片 $ABC$ 在水平地面上的傾斜姿態。",
+                        badge: "立體概覽",
+                        heading: "掌握本題的立體幾何結構",
+                        html: `
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                在開始計算之前，先旋轉左側的 3D 模型，建立清晰的立體空間概念：
+                            </p>
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-100">
+                                    <div class="font-bold text-blue-900 mb-1">1. 傾斜的金屬片 $\\triangle ABC$</div>
+                                    <p>只有頂點 $B$ 觸及水平地面。頂點 $A$ 在 $D$ 的正上方 $AD = 10\\text{ cm}$，而頂點 $C$ 在 $E$ 的正上方 $CE = 2\\text{ cm}$。</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                                    <div class="font-bold text-emerald-900 mb-1">2. $AC$ 延線交地面於 $F$</div>
+                                    <p>由於 $A, C, F$ 共線，且 $AD \\perp \\text{地面}$、$CE \\perp \\text{地面}$，因此 $A, C, F, D, E$ 五點共處於同一個鉛垂平面內！</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-100">
+                                    <div class="font-bold text-amber-900 mb-1">3. 兩平面的交線 $BF$</div>
+                                    <p>$B$ 與 $F$ 既在金屬片平面上，又在水平地面上，故直線 $BF$ 即為金屬片與水平地面的<strong>交線</strong>。</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 pt-1">按下方<strong>「下一步」</strong>即可開始分步動畫解題。</p>
+                        `
+                    },
+                    a: {
+                        stageTitle: "第 (a) 部分 — 求 AC 長度（正弦公式）",
+                        hudLabel: "在 △ABC 中",
+                        hudText: "$\\angle ABC = 108^\\circ \\Rightarrow AC \\approx 45.7\\text{ cm}$",
+                        barDesc: "鏡頭自動正面對準金屬片 $ABC$，清晰展示三角形的內角與邊長關係。",
+                        badge: "第 (a) 部分 • 2 分",
+                        heading: "求 $AC$ 的長度",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 1：求第三個內角 $\\angle ABC$</div>
+                                    <p>在 $\\triangle ABC$ 中，利用三角形內角和：</p>
+                                    $$\\angle ABC = 180^\\circ - 30^\\circ - 42^\\circ = 108^\\circ$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 2：運用正弦公式（Sine Formula）</div>
+                                    <p>將對角為 $\\angle ABC$ 的邊 $AC$ 與對角為 $\\angle BAC$ 的邊 $BC = 24\\text{ cm}$ 聯繫起來：</p>
+                                    $$\\frac{AC}{\\sin \\angle ABC} = \\frac{BC}{\\sin \\angle BAC}$$
+                                    $$\\frac{AC}{\\sin 108^\\circ} = \\frac{24}{\\sin 30^\\circ}$$
+                                    $$AC = \\frac{24 \\sin 108^\\circ}{0.5} = 48 \\sin 108^\\circ$$
+                                    $$AC \\approx 45.6507\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">答案（準確至三位有效數字）：</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$AC = 45.7\\text{ cm}$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    bi: {
+                        stageTitle: "第 (b)(i) 部分 — 求 CF 距離（相似三角形）",
+                        hudLabel: "鉛垂平面 ADFC",
+                        hudText: "$\\triangle ADF \\sim \\triangle CEF \\Rightarrow CF = \\frac{1}{4}AC \\approx 11.4\\text{ cm}$",
+                        barDesc: "鏡頭側向對準鉛垂面 $ADFC$，清晰顯示平行垂直線段 $AD \\parallel CE$。",
+                        badge: "第 (b)(i) 部分",
+                        heading: "求 $C$ 與 $F$ 之間的距離",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 1：找出相似三角形</div>
+                                    <p>由於 $AD$ 與 $CE$ 均垂直於水平地面，故 $AD \\parallel CE$，且 $D, E, F$ 共線。因此：</p>
+                                    $$\\triangle ADF \\sim \\triangle CEF \\quad (\\text{AAA})$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 2：利用對應邊成比例</div>
+                                    $$\\frac{CF}{AF} = \\frac{CE}{AD}$$
+                                    $$\\frac{CF}{AC + CF} = \\frac{2}{10} = \\frac{1}{5}$$
+                                    $$5CF = AC + CF \\implies 4CF = AC$$
+                                    $$CF = \\frac{AC}{4} = \\frac{45.6507\\ldots}{4} \\approx 11.4127\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">答案（準確至三位有效數字）：</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$CF = 11.4\\text{ cm}$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    bii: {
+                        stageTitle: "第 (b)(ii) 部分 — 求 △ABF 的面積",
+                        hudLabel: "延伸平面 △ABF",
+                        hudText: "$AF = AC + CF \\approx 57.06\\text{ cm}$，面積 $\\approx 458\\text{ cm}^2$",
+                        barDesc: "動畫高亮整個傾斜三角形 $\\triangle ABF$（由 $\\triangle ABC$ 與 $\\triangle BCF$ 組成）。",
+                        badge: "第 (b)(ii) 部分",
+                        heading: "求 $\\triangle ABF$ 的面積",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 1：求邊長 $AF$ 及 $AB$</div>
+                                    <p>由於 $A, C, F$ 共線：</p>
+                                    $$AF = AC + CF = 45.6507 + 11.4127 \\approx 57.0634\\text{ cm}$$
+                                    <p class="mt-2">另外，在 $\\triangle ABC$ 中利用正弦公式求 $AB$：</p>
+                                    $$AB = \\frac{24 \\sin 42^\\circ}{\\sin 30^\\circ} = 48 \\sin 42^\\circ \\approx 32.1183\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 2：計算 $\\triangle ABF$ 的面積</div>
+                                    <p>利用面積公式 $\\frac{1}{2} ab \\sin C$，其中 $\\angle BAF = \\angle BAC = 30^\\circ$：</p>
+                                    $$\\triangle ABF \\text{ 的面積} = \\frac{1}{2} \\cdot AB \\cdot AF \\cdot \\sin 30^\\circ$$
+                                    $$= \\frac{1}{2} (32.1183)(57.0634)(0.5) \\approx 458.1943\\text{ cm}^2$$
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900">
+                                    <strong>速算技巧：</strong> 由於 $\\triangle ABC$ 與 $\\triangle ABF$ 同高（從 $B$ 到直線 $ACF$），直接得 $\\text{面積}(\\triangle ABF) = \\frac{1}{2}(AF)(BC)\\sin 42^\\circ \\approx 458.19\\text{ cm}^2$！
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">答案（準確至三位有效數字）：</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$458\\text{ cm}^2$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    biii: {
+                        stageTitle: "第 (b)(iii) 部分 — 傾角 θ = ∠AGD",
+                        hudLabel: "直角三角形 △AGD",
+                        hudText: "$AG \\perp BF,\\; DG \\perp BF \\Rightarrow \\theta = \\angle AGD \\approx 21.4^\\circ$",
+                        barDesc: "留意因 $\\angle ABF \\approx 121.2^\\circ$ 為鈍角，垂足 $G$ 落在 $FB$ 的延線上。試按「側視交角」！",
+                        badge: "第 (b)(iii) 部分",
+                        heading: "求薄金屬片 $ABC$ 與水平地面的交角（傾角）",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 1：求交線 $BF$ 的長度</div>
+                                    <p>$BF$ 為平面 $ABC$ 與水平地面的交線。在 $\\triangle BCF$ 中，$\\angle BCF = 180^\\circ - 42^\\circ = 138^\\circ$，利用餘弦公式：</p>
+                                    $$BF^2 = BC^2 + CF^2 - 2(BC)(CF)\\cos 138^\\circ$$
+                                    $$BF = \\sqrt{24^2 + 11.4127^2 - 2(24)(11.4127)\\cos 138^\\circ}$$
+                                    $$BF \\approx 33.3669\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 2：作垂線 $AG \\perp FB$ 延線</div>
+                                    <p>設 $G$ 為由 $A$ 至 $FB$ 延線的垂足（$AG \\perp BF$），則 $DG \\perp BF$，所求的交角為 $\\theta = \\angle AGD$。</p>
+                                    $$\\triangle ABF \\text{ 的面積} = \\frac{1}{2} \\cdot BF \\cdot AG$$
+                                    $$AG = \\frac{2 \\times 458.1943}{33.3669} \\approx 27.4640\\text{ cm}$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">步驟 3：解直角三角形 $\\triangle AGD$</div>
+                                    $$\\sin \\theta = \\frac{AD}{AG} = \\frac{10}{27.4640} \\approx 0.36411$$
+                                    $$\\theta \\approx 21.353^\\circ$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                    <span class="font-bold text-emerald-900">答案（準確至三位有效數字）：</span>
+                                    <span class="font-extrabold text-emerald-700 text-base">$21.4^\\circ$</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    biv: {
+                        stageTitle: "第 (b)(iv) 部分 — 垂直投影 △BDF",
+                        hudLabel: "投影面積比較",
+                        hudText: "$\\text{面積}(\\triangle BDF) \\approx 427\\text{ cm}^2 < 458\\text{ cm}^2 < 460\\text{ cm}^2$",
+                        barDesc: "拖曳下方滑桿，觀察 $\\triangle ABF$ 垂直投影至地面 $\\triangle BDF$ 時面積如何縮小！",
+                        badge: "第 (b)(iv) 部分",
+                        heading: "$\\triangle BDF$ 的面積是否大於 $460\\text{ cm}^2$？",
+                        html: `
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">方法一：直接計算面積</div>
+                                    <p>在直角三角形 $\\triangle AGD$ 中，由 $D$ 至 $FB$ 延線的水平垂距為：</p>
+                                    $$DG = \\sqrt{AG^2 - AD^2} = \\sqrt{27.4640^2 - 10^2} \\approx 25.5787\\text{ cm}$$
+                                    <p class="mt-2">因此，$\\triangle BDF$ 的面積為：</p>
+                                    $$\\triangle BDF \\text{ 的面積} = \\frac{1}{2} \\cdot BF \\cdot DG$$
+                                    $$= \\frac{1}{2}(33.3669)(25.5787) \\approx 426.74\\text{ cm}^2 \\approx 427\\text{ cm}^2$$
+                                    <p class="mt-1">由於 $427\\text{ cm}^2 < 460\\text{ cm}^2$，故工匠的宣稱<strong>不正確</strong>。</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">方法二：幾何投影捷徑</div>
+                                    <p>由於 $\\triangle BDF$ 是 $\\triangle ABF$ 在水平地面上的垂直投影（且 $DG = AG\\cos\\theta < AG$）：</p>
+                                    $$\\text{面積}(\\triangle BDF) = \\text{面積}(\\triangle ABF)\\cos\\theta < \\text{面積}(\\triangle ABF)$$
+                                    $$\\text{面積}(\\triangle BDF) < 458.19\\text{ cm}^2 < 460\\text{ cm}^2$$
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+                                    <span class="font-bold text-rose-900">結論：</span>
+                                    <span class="font-extrabold text-rose-700 text-sm sm:text-base">不同意（$427\\text{ cm}^2 < 460\\text{ cm}^2$）</span>
+                                </div>
+                            </div>
+                        `
+                    }
+                }
+            }
+        };
+
+
+        /* =====================================================================
+           3. APP STATE & KATEX HELPER
+           ===================================================================== */
+        let currentLang = 'en';
+        let currentStep = 'overview';
+        let showLabels = true;
+        let stepAnimProgress = 1; // 0 -> 1 animation progress when switching steps
+        let projectionT = 1;      // 0 = at ABF, 1 = projected down onto BDF
+        let isAutoProjecting = false;
+
+        function renderLatexIn(element) {
+            if (!element || typeof renderMathInElement !== 'function') return;
+            try {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            } catch (err) {
+                console.warn('KaTeX render warning:', err);
+            }
+        }
+
+
+        /* =====================================================================
+           4. THREE.JS INTERACTIVE 3D ENGINE
+           ===================================================================== */
+        let scene, camera, renderer;
+        let animFrameId = null;
+
+        // Spherical orbit camera state (with smooth damping to target)
+        const camState = {
+            radius: 66,
+            theta: 0.14,   // azimuth around Y (0 = looking from +Z)
+            phi: 1.15,     // polar angle from +Y (pi/2 = horizontal)
+            target: SCENE_CENTER.clone(),
+            // Desired target values for smooth camera transitions
+            goalRadius: 66,
+            goalTheta: 0.14,
+            goalPhi: 1.15,
+            goalTarget: SCENE_CENTER.clone(),
+            isTransitioning: false
+        };
+
+        // Camera presets per step
+        const CAM_PRESETS = {
+            overview: { radius: 66, theta: 0.12, phi: 1.12, target: new THREE.Vector3(8, 3, -9) },
+            a:        { radius: 60, theta: -0.05, phi: 0.40, target: new THREE.Vector3(3, 4, -10) },
+            bi:       { radius: 62, theta: 0.44, phi: 1.42, target: new THREE.Vector3(8, 4.5, -13) },
+            bii:      { radius: 66, theta: 0.08, phi: 0.62, target: new THREE.Vector3(6, 3.5, -9) },
+            biii:     { radius: 54, theta: 1.25, phi: 1.22, target: new THREE.Vector3(-8, 4, -10) },
+            biiiEdge: { radius: 58, theta: 1.56, phi: 1.44, target: new THREE.Vector3(-16.65, 4.5, -12.5) },
+            biv:      { radius: 64, theta: 0.35, phi: 0.92, target: new THREE.Vector3(5, 3, -9) }
+        };
+
+        // References to animated 3D meshes & groups
+        const G3D = {};
+        const labelElements = {};
+
+        // Helper: create a solid cylinder beam between two 3D points for crisp visible lines
+        function createBeam(p1, p2, radius, color, opacity = 1) {
+            const dir = new THREE.Vector3().subVectors(p2, p1);
+            const len = dir.length();
+            const geom = new THREE.CylinderGeometry(radius, radius, len, 10);
+            const mat = new THREE.MeshStandardMaterial({
+                color,
+                roughness: 0.35,
+                metalness: 0.15,
+                transparent: opacity < 1,
+                opacity
+            });
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+            return mesh;
+        }
+
+        // Helper: create a dashed line between two 3D points
+        function createDashedLine(p1, p2, color, dashSize = 1.1, gapSize = 0.7) {
+            const geom = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+            const mat = new THREE.LineDashedMaterial({
+                color,
+                dashSize,
+                gapSize,
+                transparent: true,
+                opacity: 0.92
+            });
+            const line = new THREE.Line(geom, mat);
+            line.computeLineDistances();
+            return line;
+        }
+
+        // Helper: create a single-triangle BufferGeometry mesh
+        function createTriangleMesh(p1, p2, p3, color, opacity, side = THREE.DoubleSide) {
+            const geom = new THREE.BufferGeometry();
+            const vertices = new Float32Array([
+                p1.x, p1.y, p1.z,
+                p2.x, p2.y, p2.z,
+                p3.x, p3.y, p3.z
+            ]);
+            geom.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+            geom.computeVertexNormals();
+            const mat = new THREE.MeshStandardMaterial({
+                color,
+                roughness: 0.35,
+                metalness: 0.25,
+                transparent: true,
+                opacity,
+                side,
+                depthWrite: false
+            });
+            return new THREE.Mesh(geom, mat);
+        }
+
+        // Helper: create a right-angle square indicator at corner `origin` along unit directions `u` and `v`
+        function createRightAngleMarker(origin, dirU, dirV, size, color) {
+            const u = dirU.clone().normalize().multiplyScalar(size);
+            const v = dirV.clone().normalize().multiplyScalar(size);
+            const p1 = origin.clone().add(u);
+            const p2 = origin.clone().add(u).add(v);
+            const p3 = origin.clone().add(v);
+            const geom = new THREE.BufferGeometry().setFromPoints([p1, p2, p3]);
+            const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 });
+            return new THREE.Line(geom, mat);
+        }
+
+        // Helper: create a circular arc sector mesh in 3D from center along u1 towards u2
+        function createAngleArc(center, dir1, dir2, radius, color, opacity = 0.55) {
+            const group = new THREE.Group();
+            const u = dir1.clone().normalize();
+            const vRaw = dir2.clone().normalize();
+            const angle = u.angleTo(vRaw);
+            // Orthonormal basis in plane of u and vRaw
+            const normal = new THREE.Vector3().crossVectors(u, vRaw).normalize();
+            const w = new THREE.Vector3().crossVectors(normal, u).normalize();
+
+            const segs = 24;
+            const positions = [];
+            const outlinePts = [];
+            for (let i = 0; i <= segs; i++) {
+                const a = (i / segs) * angle;
+                const pt = center.clone()
+                    .addScaledVector(u, Math.cos(a) * radius)
+                    .addScaledVector(w, Math.sin(a) * radius);
+                outlinePts.push(pt);
+                if (i < segs) {
+                    const aNext = ((i + 1) / segs) * angle;
+                    const ptNext = center.clone()
+                        .addScaledVector(u, Math.cos(aNext) * radius)
+                        .addScaledVector(w, Math.sin(aNext) * radius);
+                    positions.push(
+                        center.x, center.y, center.z,
+                        pt.x, pt.y, pt.z,
+                        ptNext.x, ptNext.y, ptNext.z
+                    );
+                }
+            }
+            const fillGeom = new THREE.BufferGeometry();
+            fillGeom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            fillGeom.computeVertexNormals();
+            const fillMat = new THREE.MeshBasicMaterial({
+                color,
+                transparent: true,
+                opacity,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            group.add(new THREE.Mesh(fillGeom, fillMat));
+
+            const lineGeom = new THREE.BufferGeometry().setFromPoints(outlinePts);
+            const lineMat = new THREE.LineBasicMaterial({ color });
+            group.add(new THREE.Line(lineGeom, lineMat));
+            return group;
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('canvas-container');
+            const canvas = document.getElementById('three-canvas');
+
+            scene = new THREE.Scene();
+
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 420;
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.5, 500);
+
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(width, height, false);
+
+            // Lighting
+            const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            keyLight.position.set(25, 55, 35);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+            fillLight.position.set(-40, 20, -25);
+            scene.add(fillLight);
+
+            /* --- 1. Horizontal Ground Plane + Subtle Grid --- */
+            const groundGeom = new THREE.PlaneGeometry(92, 62);
+            const groundMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                roughness: 0.9,
+                metalness: 0.05,
+                transparent: true,
+                opacity: 0.78,
+                side: THREE.DoubleSide
+            });
+            const ground = new THREE.Mesh(groundGeom, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.set(8, -0.05, -12);
+            scene.add(ground);
+
+            // Ground border rectangle (resembling dashed/dot-dash ground boundary in Figure 2)
+            const borderPts = [
+                new THREE.Vector3(-34, 0, 14),
+                new THREE.Vector3(50, 0, 14),
+                new THREE.Vector3(50, 0, -38),
+                new THREE.Vector3(-34, 0, -38),
+                new THREE.Vector3(-34, 0, 14)
+            ];
+            const borderGeom = new THREE.BufferGeometry().setFromPoints(borderPts);
+            const borderMat = new THREE.LineDashedMaterial({
+                color: 0x64748b,
+                dashSize: 2.2,
+                gapSize: 1.1
+            });
+            const borderLine = new THREE.Line(borderGeom, borderMat);
+            borderLine.computeLineDistances();
+            scene.add(borderLine);
+
+            const grid = new THREE.GridHelper(84, 21, 0x334155, 0x263348);
+            grid.position.set(8, -0.02, -12);
+            scene.add(grid);
+
+            /* --- 2. Thin Triangular Metal Sheet ABC (Always visible) --- */
+            G3D.sheetABC = createTriangleMesh(PTS.A, PTS.B, PTS.C, 0x60a5fa, 0.58);
+            scene.add(G3D.sheetABC);
+
+            G3D.edgeAB = createBeam(PTS.A, PTS.B, 0.22, 0xe2e8f0);
+            G3D.edgeBC = createBeam(PTS.B, PTS.C, 0.24, 0x38bdf8);
+            G3D.edgeAC = createBeam(PTS.A, PTS.C, 0.24, 0xf8fafc);
+            scene.add(G3D.edgeAB, G3D.edgeBC, G3D.edgeAC);
+
+            // Extension CF (dashed by default, highlights in b(i))
+            G3D.lineCF = createDashedLine(PTS.C, PTS.F, 0xfbbf24, 1.3, 0.8);
+            scene.add(G3D.lineCF);
+            G3D.beamCF = createBeam(PTS.C, PTS.F, 0.24, 0xf59e0b);
+            G3D.beamCF.visible = false;
+            scene.add(G3D.beamCF);
+
+            // Vertical drops AD and CE
+            G3D.dropAD = createDashedLine(PTS.A, PTS.D, 0x94a3b8, 0.9, 0.6);
+            G3D.dropCE = createDashedLine(PTS.C, PTS.E, 0x94a3b8, 0.7, 0.5);
+            scene.add(G3D.dropAD, G3D.dropCE);
+
+            G3D.beamAD = createBeam(PTS.A, PTS.D, 0.22, 0x34d399);
+            G3D.beamCE = createBeam(PTS.C, PTS.E, 0.22, 0x34d399);
+            G3D.beamAD.visible = false;
+            G3D.beamCE.visible = false;
+            scene.add(G3D.beamAD, G3D.beamCE);
+
+            // Ground line DEF (projection of ACF)
+            G3D.groundDEF = createDashedLine(PTS.D, PTS.F, 0x34d399, 1.2, 0.7);
+            G3D.groundDEF.visible = false;
+            scene.add(G3D.groundDEF);
+
+            /* --- 3. Part (a) Angles on Metal Sheet ABC --- */
+            G3D.groupA = new THREE.Group();
+            G3D.groupA.add(createAngleArc(PTS.A, new THREE.Vector3().subVectors(PTS.B, PTS.A), new THREE.Vector3().subVectors(PTS.C, PTS.A), 6.5, 0xfbbf24, 0.6));
+            G3D.groupA.add(createAngleArc(PTS.C, new THREE.Vector3().subVectors(PTS.A, PTS.C), new THREE.Vector3().subVectors(PTS.B, PTS.C), 5.5, 0x34d399, 0.6));
+            G3D.groupA.add(createAngleArc(PTS.B, new THREE.Vector3().subVectors(PTS.A, PTS.B), new THREE.Vector3().subVectors(PTS.C, PTS.B), 4.5, 0xf472b6, 0.6));
+            G3D.groupA.visible = false;
+            scene.add(G3D.groupA);
+
+            /* --- 4. Part (b)(i) Vertical Plane ADFC Highlight --- */
+            G3D.groupBI = new THREE.Group();
+            G3D.groupBI.add(createTriangleMesh(PTS.A, PTS.D, PTS.F, 0x10b981, 0.22));
+            G3D.groupBI.add(createTriangleMesh(PTS.C, PTS.E, PTS.F, 0xf59e0b, 0.42));
+            G3D.groupBI.add(createRightAngleMarker(PTS.D, new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(PTS.F, PTS.D), 2.2, 0x34d399));
+            G3D.groupBI.add(createRightAngleMarker(PTS.E, new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(PTS.F, PTS.E), 1.4, 0xfbbf24));
+            G3D.groupBI.visible = false;
+            scene.add(G3D.groupBI);
+
+            /* --- 5. Part (b)(ii) Extended Triangle ABF (BCF Fill + BF Beam) --- */
+            G3D.groupBII = new THREE.Group();
+            G3D.meshBCF = createTriangleMesh(PTS.B, PTS.C, PTS.F, 0x818cf8, 0.45);
+            G3D.groupBII.add(G3D.meshBCF);
+            G3D.groupBII.add(createBeam(PTS.B, PTS.F, 0.24, 0xa78bfa));
+            G3D.groupBII.visible = false;
+            scene.add(G3D.groupBII);
+
+            /* --- 6. Part (b)(iii) Inclination Construction (G, FB produced, AG, DG, △AGD, θ) --- */
+            G3D.groupBIII = new THREE.Group();
+            // Line of intersection BF and its extension BG
+            G3D.groupBIII.add(createBeam(PTS.B, PTS.F, 0.28, 0xf59e0b));
+            G3D.groupBIII.add(createDashedLine(PTS.B, PTS.G, 0xfbbf24, 1.1, 0.7));
+            // Perpendicular AG on the tilted plane, DG on the horizontal ground
+            G3D.beamAG = createBeam(PTS.A, PTS.G, 0.28, 0xf43f5e);
+            G3D.beamDG = createBeam(PTS.D, PTS.G, 0.28, 0x22d3ee);
+            G3D.groupBIII.add(G3D.beamAG, G3D.beamDG);
+            // Vertical right triangle AGD fill
+            G3D.groupBIII.add(createTriangleMesh(PTS.A, PTS.G, PTS.D, 0xf43f5e, 0.30));
+            // Right angle markers: AG perpendicular to GB, DG perpendicular to GB, AD perpendicular to DG
+            G3D.groupBIII.add(createRightAngleMarker(PTS.G, new THREE.Vector3().subVectors(PTS.A, PTS.G), new THREE.Vector3().subVectors(PTS.B, PTS.G), 2.5, 0xf43f5e));
+            G3D.groupBIII.add(createRightAngleMarker(PTS.G, new THREE.Vector3().subVectors(PTS.D, PTS.G), new THREE.Vector3().subVectors(PTS.B, PTS.G), 2.5, 0x22d3ee));
+            G3D.groupBIII.add(createRightAngleMarker(PTS.D, new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(PTS.G, PTS.D), 2.2, 0x34d399));
+            // Angle arc for inclination theta = angle AGD
+            G3D.thetaArc = createAngleArc(PTS.G, new THREE.Vector3().subVectors(PTS.D, PTS.G), new THREE.Vector3().subVectors(PTS.A, PTS.G), 8.0, 0xfbbf24, 0.72);
+            G3D.groupBIII.add(G3D.thetaArc);
+            // Also show subtle BCF extension so ABF plane is visually connected
+            G3D.groupBIII.add(createTriangleMesh(PTS.B, PTS.C, PTS.F, 0x60a5fa, 0.22));
+            G3D.groupBIII.visible = false;
+            scene.add(G3D.groupBIII);
+
+            /* --- 7. Part (b)(iv) Orthogonal Projection △BDF + Animated Dropping Sheet --- */
+            G3D.groupBIV = new THREE.Group();
+            // Ground triangle BDF
+            G3D.meshBDF = createTriangleMesh(PTS.B, PTS.D, PTS.F, 0x10b981, 0.50);
+            G3D.groupBIV.add(G3D.meshBDF);
+            G3D.groupBIV.add(createBeam(PTS.B, PTS.D, 0.22, 0x34d399));
+            G3D.groupBIV.add(createBeam(PTS.D, PTS.F, 0.22, 0x34d399));
+            G3D.groupBIV.add(createBeam(PTS.B, PTS.F, 0.26, 0x34d399));
+            // Subtle DG & AG reference
+            G3D.groupBIV.add(createDashedLine(PTS.B, PTS.G, 0x94a3b8, 1.0, 0.7));
+            G3D.groupBIV.add(createDashedLine(PTS.D, PTS.G, 0x22d3ee, 1.0, 0.6));
+            // Dynamic morphing projection triangle (interpolates vertex A -> D)
+            G3D.morphGeom = new THREE.BufferGeometry();
+            const initMorphVerts = new Float32Array([
+                PTS.A.x, PTS.A.y, PTS.A.z,
+                PTS.B.x, PTS.B.y, PTS.B.z,
+                PTS.F.x, PTS.F.y, PTS.F.z
+            ]);
+            G3D.morphGeom.setAttribute('position', new THREE.BufferAttribute(initMorphVerts, 3));
+            G3D.morphGeom.computeVertexNormals();
+            G3D.morphMesh = new THREE.Mesh(
+                G3D.morphGeom,
+                new THREE.MeshStandardMaterial({
+                    color: 0xf43f5e,
+                    roughness: 0.35,
+                    transparent: true,
+                    opacity: 0.42,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            G3D.groupBIV.add(G3D.morphMesh);
+            G3D.groupBIV.visible = false;
+            scene.add(G3D.groupBIV);
+
+            /* --- 8. Vertex Spheres --- */
+            const vertexSpecs = [
+                { id: 'A', pos: PTS.A, color: 0xf43f5e, r: 0.65 },
+                { id: 'B', pos: PTS.B, color: 0x38bdf8, r: 0.65 },
+                { id: 'C', pos: PTS.C, color: 0x38bdf8, r: 0.60 },
+                { id: 'D', pos: PTS.D, color: 0x34d399, r: 0.55 },
+                { id: 'E', pos: PTS.E, color: 0x34d399, r: 0.50 },
+                { id: 'F', pos: PTS.F, color: 0xfbbf24, r: 0.65 },
+                { id: 'G', pos: PTS.G, color: 0xf43f5e, r: 0.60 }
+            ];
+            G3D.vertexMeshes = {};
+            vertexSpecs.forEach(spec => {
+                const sph = new THREE.Mesh(
+                    new THREE.SphereGeometry(spec.r, 18, 18),
+                    new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.25, metalness: 0.1 })
+                );
+                sph.position.copy(spec.pos);
+                scene.add(sph);
+                G3D.vertexMeshes[spec.id] = sph;
+            });
+
+            createFloatingLabels();
+            setupOrbitInteractions(container);
+            updateCameraPosition();
+        }
+
+        /* =====================================================================
+           5. FLOATING 2D LABELS PROJECTED FROM 3D POSITIONS
+           ===================================================================== */
+        function createFloatingLabels() {
+            const layer = document.getElementById('labels-layer');
+            layer.innerHTML = '';
+
+            const specs = [
+                { key: 'A', type: 'vertex', text: 'A', bg: 'bg-rose-500 text-white', pos: PTS.A, offset: new THREE.Vector3(0, 2.2, 0) },
+                { key: 'B', type: 'vertex', text: 'B', bg: 'bg-sky-500 text-white', pos: PTS.B, offset: new THREE.Vector3(0, -1.8, 2.2) },
+                { key: 'C', type: 'vertex', text: 'C', bg: 'bg-sky-500 text-white', pos: PTS.C, offset: new THREE.Vector3(0, 2.2, 0) },
+                { key: 'D', type: 'vertex', text: 'D', bg: 'bg-emerald-500 text-white', pos: PTS.D, offset: new THREE.Vector3(0, -1.5, -2.0) },
+                { key: 'E', type: 'vertex', text: 'E', bg: 'bg-emerald-500 text-white', pos: PTS.E, offset: new THREE.Vector3(0, -1.8, 1.5) },
+                { key: 'F', type: 'vertex', text: 'F', bg: 'bg-amber-500 text-slate-950', pos: PTS.F, offset: new THREE.Vector3(2.2, 1.2, 0) },
+                { key: 'G', type: 'vertex', text: 'G', bg: 'bg-rose-600 text-white', pos: PTS.G, offset: new THREE.Vector3(-2.0, -1.2, 1.8) },
+
+                // Measurement badges (shown contextually per step)
+                { key: 'mBC', type: 'measure', text: 'BC = 24 cm', bg: 'bg-sky-950/85 text-sky-200 border border-sky-400/50', pos: PTS.B.clone().lerp(PTS.C, 0.5), offset: new THREE.Vector3(0, -1.6, 1.8) },
+                { key: 'mAC', type: 'measure', text: 'AC ≈ 45.7 cm', bg: 'bg-indigo-950/85 text-indigo-100 border border-indigo-400/60', pos: PTS.A.clone().lerp(PTS.C, 0.5), offset: new THREE.Vector3(0, 2.0, 0) },
+                { key: 'mAD', type: 'measure', text: 'AD = 10 cm', bg: 'bg-emerald-950/85 text-emerald-200 border border-emerald-400/50', pos: PTS.A.clone().lerp(PTS.D, 0.5), offset: new THREE.Vector3(-3.5, 0, 0) },
+                { key: 'mCE', type: 'measure', text: 'CE = 2 cm', bg: 'bg-emerald-950/85 text-emerald-200 border border-emerald-400/50', pos: PTS.C.clone().lerp(PTS.E, 0.5), offset: new THREE.Vector3(3.0, 0, 1.0) },
+                { key: 'mCF', type: 'measure', text: 'CF ≈ 11.4 cm', bg: 'bg-amber-950/85 text-amber-200 border border-amber-400/60', pos: PTS.C.clone().lerp(PTS.F, 0.5), offset: new THREE.Vector3(1.2, 2.2, 0) },
+                { key: 'mAngA', type: 'measure', text: '30°', bg: 'bg-amber-500/90 text-slate-950', pos: PTS.A.clone().lerp(PTS.B, 0.22).lerp(PTS.C, 0.14), offset: new THREE.Vector3(0, 1.0, 0) },
+                { key: 'mAngC', type: 'measure', text: '42°', bg: 'bg-emerald-500/90 text-slate-950', pos: PTS.C.clone().lerp(PTS.A, 0.18).lerp(PTS.B, 0.18), offset: new THREE.Vector3(0, 1.0, 0) },
+                { key: 'mAngB', type: 'measure', text: '108°', bg: 'bg-pink-500/90 text-white', pos: PTS.B.clone().lerp(PTS.A, 0.15).lerp(PTS.C, 0.18), offset: new THREE.Vector3(0, 1.2, 0) },
+                { key: 'mBF', type: 'measure', text: 'BF ≈ 33.4 cm', bg: 'bg-amber-950/85 text-amber-200 border border-amber-400/60', pos: PTS.B.clone().lerp(PTS.F, 0.5), offset: new THREE.Vector3(0, -1.8, 2.2) },
+                { key: 'mAG', type: 'measure', text: 'AG ≈ 27.5 cm', bg: 'bg-rose-950/85 text-rose-200 border border-rose-400/60', pos: PTS.A.clone().lerp(PTS.G, 0.5), offset: new THREE.Vector3(-3.0, 1.8, 0) },
+                { key: 'mDG', type: 'measure', text: 'DG ≈ 25.6 cm', bg: 'bg-cyan-950/85 text-cyan-200 border border-cyan-400/60', pos: PTS.D.clone().lerp(PTS.G, 0.5), offset: new THREE.Vector3(-3.0, -1.4, 0) },
+                { key: 'mTheta', type: 'measure', text: 'θ ≈ 21.4°', bg: 'bg-amber-400 text-slate-950 border border-white', pos: PTS.G.clone().lerp(PTS.D, 0.36).lerp(PTS.A, 0.20), offset: new THREE.Vector3(1.5, 0.8, 0) }
+            ];
+
+            specs.forEach(s => {
+                const el = document.createElement('div');
+                el.className = 'label-3d';
+                const inner = document.createElement('span');
+                inner.className = s.type === 'vertex' ? `vertex-badge ${s.bg}` : `measure-badge ${s.bg}`;
+                inner.textContent = s.text;
+                el.appendChild(inner);
+                layer.appendChild(el);
+                labelElements[s.key] = { el, worldPos: s.pos.clone().add(s.offset), visible: true };
+            });
+        }
+
+        function updateLabelVisibilityForStep(step) {
+            const hideAllMeasures = () => {
+                Object.keys(labelElements).forEach(k => {
+                    if (k.startsWith('m')) labelElements[k].visible = false;
+                });
+            };
+            hideAllMeasures();
+
+            // G vertex only shown in b(iii) and b(iv)
+            const showG = (step === 'biii' || step === 'biv');
+            labelElements.G.visible = showG;
+            G3D.vertexMeshes.G.visible = showG;
+
+            // E vertex shown except when focusing purely on 2D sheet (a)
+            labelElements.E.visible = (step !== 'a');
+            G3D.vertexMeshes.E.visible = (step !== 'a');
+
+            if (step === 'overview') {
+                labelElements.mBC.visible = true;
+                labelElements.mAD.visible = true;
+                labelElements.mCE.visible = true;
+            } else if (step === 'a') {
+                labelElements.mBC.visible = true;
+                labelElements.mAC.visible = true;
+                labelElements.mAngA.visible = true;
+                labelElements.mAngC.visible = true;
+                labelElements.mAngB.visible = true;
+            } else if (step === 'bi') {
+                labelElements.mAD.visible = true;
+                labelElements.mCE.visible = true;
+                labelElements.mAC.visible = true;
+                labelElements.mCF.visible = true;
+            } else if (step === 'bii') {
+                labelElements.mAC.visible = true;
+                labelElements.mCF.visible = true;
+                labelElements.mBC.visible = true;
+                labelElements.mAngA.visible = true;
+            } else if (step === 'biii') {
+                labelElements.mBF.visible = true;
+                labelElements.mAG.visible = true;
+                labelElements.mAD.visible = true;
+                labelElements.mTheta.visible = true;
+            } else if (step === 'biv') {
+                labelElements.mBF.visible = true;
+                labelElements.mDG.visible = true;
+                labelElements.mAD.visible = true;
+            }
+        }
+
+        function projectLabelsToScreen() {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            const tempV = new THREE.Vector3();
+
+            Object.values(labelElements).forEach(item => {
+                if (!showLabels || !item.visible) {
+                    item.el.style.opacity = '0';
+                    return;
+                }
+                tempV.copy(item.worldPos);
+                tempV.project(camera);
+                if (tempV.z > 1) {
+                    item.el.style.opacity = '0';
+                    return;
+                }
+                const x = (tempV.x * 0.5 + 0.5) * w;
+                const y = (-tempV.y * 0.5 + 0.5) * h;
+                if (x < -30 || x > w + 30 || y < -30 || y > h + 30) {
+                    item.el.style.opacity = '0';
+                    return;
+                }
+                item.el.style.opacity = '1';
+                item.el.style.left = `${x}px`;
+                item.el.style.top = `${y}px`;
+            });
+        }
+
+
+        /* =====================================================================
+           6. ORBIT MOUSE & TOUCH CONTROLS
+           ===================================================================== */
+        function setupOrbitInteractions(el) {
+            let isDragging = false;
+            let prevX = 0, prevY = 0;
+            let pinchStartDist = 0;
+            let pinchStartRadius = 66;
+
+            el.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                camState.isTransitioning = false;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevX;
+                const dy = e.clientY - prevY;
+                prevX = e.clientX;
+                prevY = e.clientY;
+                camState.theta -= dx * 0.008;
+                camState.phi = Math.max(0.12, Math.min(Math.PI / 2 - 0.02, camState.phi - dy * 0.008));
+                updateCameraPosition();
+            });
+
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            el.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camState.isTransitioning = false;
+                camState.radius = Math.max(26, Math.min(115, camState.radius + e.deltaY * 0.04));
+                updateCameraPosition();
+            }, { passive: false });
+
+            // Touch drag & pinch zoom
+            el.addEventListener('touchstart', (e) => {
+                camState.isTransitioning = false;
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    pinchStartDist = Math.hypot(dx, dy);
+                    pinchStartRadius = camState.radius;
+                }
+            }, { passive: false });
+
+            el.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches.length === 1 && isDragging) {
+                    const dx = e.touches[0].clientX - prevX;
+                    const dy = e.touches[0].clientY - prevY;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                    camState.theta -= dx * 0.009;
+                    camState.phi = Math.max(0.12, Math.min(Math.PI / 2 - 0.02, camState.phi - dy * 0.009));
+                    updateCameraPosition();
+                } else if (e.touches.length === 2 && pinchStartDist > 0) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    camState.radius = Math.max(26, Math.min(115, pinchStartRadius * (pinchStartDist / dist)));
+                    updateCameraPosition();
+                }
+            }, { passive: false });
+
+            el.addEventListener('touchend', () => {
+                isDragging = false;
+                pinchStartDist = 0;
+            });
+        }
+
+        function setCameraPreset(presetName) {
+            const p = CAM_PRESETS[presetName] || CAM_PRESETS.overview;
+            camState.goalRadius = p.radius;
+            camState.goalTheta = p.theta;
+            camState.goalPhi = p.phi;
+            camState.goalTarget.copy(p.target);
+            camState.isTransitioning = true;
+        }
+
+        function updateCameraPosition() {
+            const sinPhi = Math.sin(camState.phi);
+            camera.position.set(
+                camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta),
+                camState.target.y + camState.radius * Math.cos(camState.phi),
+                camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+            );
+            camera.lookAt(camState.target);
+        }
+
+
+        /* =====================================================================
+           7. STEP SCENE VISUALS & PROJECTION MORPHING
+           ===================================================================== */
+        function applyStepVisuals(step, replay = false) {
+            // Reset all optional step groups
+            G3D.groupA.visible = false;
+            G3D.groupBI.visible = false;
+            G3D.groupBII.visible = false;
+            G3D.groupBIII.visible = false;
+            G3D.groupBIV.visible = false;
+            G3D.beamCF.visible = false;
+            G3D.beamAD.visible = false;
+            G3D.beamCE.visible = false;
+            G3D.groundDEF.visible = false;
+            G3D.sheetABC.material.opacity = 0.56;
+            G3D.sheetABC.material.color.setHex(0x60a5fa);
+
+            isAutoProjecting = false;
+
+            if (step === 'a') {
+                G3D.groupA.visible = true;
+                G3D.sheetABC.material.opacity = 0.72;
+                G3D.sheetABC.material.color.setHex(0x3b82f6);
+            } else if (step === 'bi') {
+                G3D.groupBI.visible = true;
+                G3D.beamCF.visible = true;
+                G3D.beamAD.visible = true;
+                G3D.beamCE.visible = true;
+                G3D.groundDEF.visible = true;
+                G3D.sheetABC.material.opacity = 0.25;
+            } else if (step === 'bii') {
+                G3D.groupBII.visible = true;
+                G3D.beamCF.visible = true;
+                G3D.sheetABC.material.opacity = 0.65;
+                G3D.sheetABC.material.color.setHex(0x6366f1);
+            } else if (step === 'biii') {
+                G3D.groupBIII.visible = true;
+                G3D.beamAD.visible = true;
+                G3D.sheetABC.material.opacity = 0.36;
+            } else if (step === 'biv') {
+                G3D.groupBIV.visible = true;
+                G3D.beamAD.visible = true;
+                G3D.sheetABC.material.opacity = 0.22;
+                if (replay) {
+                    projectionT = 0;
+                    isAutoProjecting = true;
+                } else {
+                    projectionT = 0;
+                    isAutoProjecting = true;
+                }
+            }
+
+            stepAnimProgress = 0;
+            updateLabelVisibilityForStep(step);
+            setCameraPreset(step);
+        }
+
+        function updateProjectionMorph(t) {
+            // Interpolate vertex A downwards to D (t = 0 -> ABF, t = 1 -> BDF)
+            const curA = new THREE.Vector3().lerpVectors(PTS.A, PTS.D, t);
+            const pos = G3D.morphGeom.attributes.position;
+            pos.setXYZ(0, curA.x, curA.y, curA.z);
+            pos.setXYZ(1, PTS.B.x, PTS.B.y, PTS.B.z);
+            pos.setXYZ(2, PTS.F.x, PTS.F.y, PTS.F.z);
+            pos.needsUpdate = true;
+            G3D.morphGeom.computeVertexNormals();
+
+            // Update interactive slider & live area readout
+            const slider = document.getElementById('proj-slider');
+            const readout = document.getElementById('proj-area-readout');
+            if (slider) slider.value = Math.round(t * 100);
+            if (readout) {
+                const curHeight = Math.hypot(DG, AD * (1 - t));
+                const curArea = 0.5 * BF * curHeight;
+                readout.textContent = `${curArea.toFixed(1)} cm²`;
+            }
+        }
+
+
+        /* =====================================================================
+           8. ANIMATION LOOP (Started on window.onload)
+           ===================================================================== */
+        let lastTime = 0;
+
+        function animate(timestamp = 0) {
+            animFrameId = requestAnimationFrame(animate);
+            const dt = Math.min((timestamp - lastTime) / 1000, 0.05) || 0.016;
+            lastTime = timestamp;
+
+            // Smooth camera transition towards preset
+            if (camState.isTransitioning) {
+                const ease = 1 - Math.exp(-5.5 * dt);
+                camState.radius += (camState.goalRadius - camState.radius) * ease;
+                camState.theta  += (camState.goalTheta  - camState.theta)  * ease;
+                camState.phi    += (camState.goalPhi    - camState.phi)    * ease;
+                camState.target.lerp(camState.goalTarget, ease);
+                updateCameraPosition();
+
+                const done = Math.abs(camState.goalRadius - camState.radius) < 0.08 &&
+                             Math.abs(camState.goalTheta - camState.theta) < 0.004 &&
+                             Math.abs(camState.goalPhi - camState.phi) < 0.004 &&
+                             camState.target.distanceTo(camState.goalTarget) < 0.08;
+                if (done) camState.isTransitioning = false;
+            }
+
+            // Step entrance pulse animations
+            if (stepAnimProgress < 1) {
+                stepAnimProgress = Math.min(1, stepAnimProgress + dt * 1.15);
+            }
+            const pulse = 0.5 + 0.5 * Math.sin(timestamp * 0.004);
+
+            if (currentStep === 'a') {
+                G3D.edgeAC.material.color.setHSL(0.62, 0.85, 0.65 + 0.18 * pulse);
+            } else {
+                G3D.edgeAC.material.color.setHex(0xf8fafc);
+            }
+
+            if (currentStep === 'bi') {
+                G3D.beamCF.material.opacity = 0.65 + 0.35 * pulse;
+            }
+
+            if (currentStep === 'bii') {
+                G3D.meshBCF.material.opacity = 0.25 + 0.35 * stepAnimProgress;
+            }
+
+            if (currentStep === 'biii') {
+                G3D.thetaArc.scale.setScalar(0.2 + 0.8 * stepAnimProgress);
+            }
+
+            if (currentStep === 'biv') {
+                if (isAutoProjecting) {
+                    projectionT = Math.min(1, projectionT + dt * 0.55);
+                    if (projectionT >= 1) isAutoProjecting = false;
+                }
+                updateProjectionMorph(projectionT);
+            }
+
+            renderer.render(scene, camera);
+            projectLabelsToScreen();
+        }
+
+
+        /* =====================================================================
+           9. UI RENDERING & EVENT HANDLERS
+           ===================================================================== */
+        function renderUI() {
+            const dict = I18N[currentLang];
+            const stepData = dict.steps[currentStep];
+
+            // Header & static labels
+            document.getElementById('ui-title').textContent = dict.title;
+            document.getElementById('ui-subtitle').textContent = dict.subtitle;
+            document.getElementById('btn-lang-text').textContent = dict.langBtn;
+            document.getElementById('ui-replay').textContent = dict.replay;
+            document.getElementById('ui-reset-cam').textContent = dict.resetCam;
+            document.getElementById('ui-toggle-labels').textContent = showLabels ? dict.labelsOn : dict.labelsOff;
+            document.getElementById('ui-drag-hint').textContent = dict.dragHint;
+            document.getElementById('ui-question-header').textContent = dict.questionHeader;
+            document.getElementById('ui-prev').textContent = dict.prev;
+            document.getElementById('ui-next').textContent = dict.next;
+            document.getElementById('ui-summary-title').textContent = dict.summaryTitle;
+            document.getElementById('ui-proj-label').textContent = dict.projLabel;
+            document.getElementById('ui-edge-on').textContent = dict.edgeOn;
+            document.getElementById('ui-3d-angle').textContent = dict.view3d;
+
+            // Stage header & HUD
+            document.getElementById('stage-mode-title').textContent = stepData.stageTitle;
+            document.getElementById('hud-label').textContent = stepData.hudLabel;
+            const hudContent = document.getElementById('hud-content');
+            hudContent.innerHTML = stepData.hudText;
+            renderLatexIn(hudContent);
+
+            // Interactive bottom bar description & contextual controls
+            const barDesc = document.getElementById('interactive-desc');
+            barDesc.innerHTML = stepData.barDesc;
+            renderLatexIn(barDesc);
+
+            const projCtrl = document.getElementById('proj-control');
+            const incCtrl = document.getElementById('inclination-control');
+            projCtrl.classList.toggle('hidden', currentStep !== 'biv');
+            projCtrl.classList.toggle('flex', currentStep === 'biv');
+            incCtrl.classList.toggle('hidden', currentStep !== 'biii');
+            incCtrl.classList.toggle('flex', currentStep === 'biii');
+
+            // Problem Statement body
+            const qBody = document.getElementById('question-body');
+            qBody.innerHTML = dict.questionHtml;
+            renderLatexIn(qBody);
+
+            // Step Tabs
+            document.querySelectorAll('.step-tab').forEach(btn => {
+                const s = btn.dataset.step;
+                btn.innerHTML = dict.tabs[s];
+                renderLatexIn(btn);
+                if (s === currentStep) {
+                    btn.className = 'step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'step-tab px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700';
+                }
+            });
+
+            // Solution Card
+            const solContainer = document.getElementById('solution-container');
+            solContainer.innerHTML = `
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-extrabold mb-1.5">
+                            ${stepData.badge}
+                        </span>
+                        <h2 class="text-lg font-extrabold text-slate-900 leading-snug">${stepData.heading}</h2>
+                    </div>
+                </div>
+                <div class="space-y-3">${stepData.html}</div>
+            `;
+            renderLatexIn(solContainer);
+
+            // Prev / Next button states
+            const idx = STEP_ORDER.indexOf(currentStep);
+            document.getElementById('btn-prev').disabled = (idx <= 0);
+            document.getElementById('btn-next').disabled = (idx >= STEP_ORDER.length - 1);
+
+            // Summary Grid
+            const sumGrid = document.getElementById('summary-grid');
+            sumGrid.innerHTML = dict.summaryItems.map(item => `
+                <div class="p-2.5 rounded-xl bg-white/10 border border-white/10">
+                    <div class="text-indigo-200 text-[11px] mb-0.5">${item.k}</div>
+                    <div class="font-bold text-white text-sm">${item.v}</div>
+                </div>
+            `).join('');
+            renderLatexIn(sumGrid);
+        }
+
+        function selectStep(step) {
+            currentStep = step;
+            applyStepVisuals(step, true);
+            renderUI();
+        }
+
+        function bindEvents() {
+            // Language toggle
+            document.getElementById('btn-lang').addEventListener('click', () => {
+                currentLang = currentLang === 'en' ? 'zh' : 'en';
+                document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
+                renderUI();
+            });
+
+            // Step tabs
+            document.querySelectorAll('.step-tab').forEach(btn => {
+                btn.addEventListener('click', () => selectStep(btn.dataset.step));
+            });
+
+            // Prev / Next
+            document.getElementById('btn-prev').addEventListener('click', () => {
+                const idx = STEP_ORDER.indexOf(currentStep);
+                if (idx > 0) selectStep(STEP_ORDER[idx - 1]);
+            });
+            document.getElementById('btn-next').addEventListener('click', () => {
+                const idx = STEP_ORDER.indexOf(currentStep);
+                if (idx < STEP_ORDER.length - 1) selectStep(STEP_ORDER[idx + 1]);
+            });
+
+            // Replay step animation
+            document.getElementById('btn-replay').addEventListener('click', () => {
+                applyStepVisuals(currentStep, true);
+            });
+
+            // Reset camera to Figure 2 View
+            document.getElementById('btn-reset-cam').addEventListener('click', () => {
+                setCameraPreset('overview');
+            });
+
+            // Toggle floating labels
+            document.getElementById('btn-toggle-labels').addEventListener('click', () => {
+                showLabels = !showLabels;
+                renderUI();
+            });
+
+            // Part b(iv) Projection Slider
+            document.getElementById('proj-slider').addEventListener('input', (e) => {
+                isAutoProjecting = false;
+                projectionT = Number(e.target.value) / 100;
+                updateProjectionMorph(projectionT);
+            });
+
+            // Part b(iii) Edge-On / 3D buttons
+            document.getElementById('btn-edge-on').addEventListener('click', () => {
+                setCameraPreset('biiiEdge');
+            });
+            document.getElementById('btn-3d-angle').addEventListener('click', () => {
+                setCameraPreset('biii');
+            });
+
+            // Collapsible Question Card
+            document.getElementById('btn-toggle-question').addEventListener('click', () => {
+                const body = document.getElementById('question-body');
+                const chev = document.getElementById('question-chevron');
+                const isHidden = body.classList.toggle('hidden');
+                chev.classList.toggle('rotate-180', !isHidden);
+            });
+
+            // Responsive Canvas Resize
+            window.addEventListener('resize', handleResize);
+        }
+
+        function handleResize() {
+            if (!renderer || !camera) return;
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth || 640;
+            const h = container.clientHeight || 420;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+        }
+
+
+        /* =====================================================================
+           10. INITIALIZATION ON WINDOW LOAD
+           ===================================================================== */
+        window.onload = function() {
+            try {
+                initThreeScene();
+                bindEvents();
+                applyStepVisuals('overview', false);
+                renderUI();
+                handleResize();
+                animate();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+        };
+    })();
+    </script>
+</body>
+</html>
